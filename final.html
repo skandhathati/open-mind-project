@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OpenMind</title>
+    <style>
+        body { font-family: Arial; background: linear-gradient(135deg, #667eea, #764ba2); margin: 0; padding: 20px; }
+        .container { max-width: 500px; margin: auto; }
+        
+        .card { background: white; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        h1, h2 { color: #333; }
+        input { padding: 12px; width: 70%; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; }
+        button { padding: 12px 25px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin: 5px; }
+        
+        .day-box { background: white; padding: 20px; margin: 15px 0; border-radius: 10px; border-left: 5px solid #667eea; }
+        
+        /* Quiz Popup */
+        .popup { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; }
+        .popup-content { background: white; padding: 25px; border-radius: 15px; width: 350px; }
+        .opt { display: block; width: 100%; padding: 12px; margin: 8px 0; background: #f0f0f0; border: none; border-radius: 5px; cursor: pointer; text-align: left; }
+        .opt:hover { background: #e0e0e0; }
+        .correct { background: #90EE90 !important; }
+        .wrong { background: #FFB6C1 !important; }
+        
+        .hidden { display: none; }
+        nav { background: white; padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <nav>
+            <b>🤖 OpenMind</b>
+            <span>🔥 <span id="streak">0</span> | ⭐ <span id="points">0</span></span>
+        </nav>
+
+        <!-- HOME -->
+        <div id="home" class="card">
+            <h1>Turn Curiosity into Mastery</h1>
+            <input type="text" id="topic" placeholder="Enter topic (e.g., Chess)">
+            <br><br>
+            <button onclick="start()">🚀 Generate Journey</button>
+        </div>
+
+        <!-- LESSONS -->
+        <div id="lessons" class="hidden">
+            <button onclick="back()">⬅ Back</button>
+            <h2 style="color:white;">Topic: <span id="topic-name"></span></h2>
+            <div id="days"></div>
+        </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz" class="popup hidden">
+        <div class="popup-content">
+            <h3 id="q-text">Question?</h3>
+            <div id="options-box"></div>
+            <h4 id="result"></h4>
+            <button onclick="closeQuiz()" id="next-btn" class="hidden" style="width:100%">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        let points = 0, streak = 0;
+        
+        // Quiz data for 3 days
+        const quizzes = [
+            { q: "What is the basic definition?", options: ["Introduction", "Advanced", "Expert", "None"], a: 0 },
+            { q: "When did it start?", options: ["Ancient times", "Modern era", "Future", "Yesterday"], a: 1 },
+            { q: "How to apply it?", options: ["Practice daily", "Ignore it", "Delete it", "Forget it"], a: 0 }
+        ];
+
+        function start() {
+            let topic = document.getElementById('topic').value;
+            if(topic === "") { alert("Type a topic!"); return; }
+            
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('lessons').classList.remove('hidden');
+            document.getElementById('topic-name').innerText = topic;
+            
+            let html = "";
+            for(let i=0; i<3; i++) {
+                html += `<div class="day-box"><h3>Day ${i+1}: ${topic}</h3><p>Learn basics</p><button onclick="openQuiz(${i})">✅ Take Quiz</button></div>`;
+            }
+            document.getElementById('days').innerHTML = html;
+        }
+
+        function openQuiz(day) {
+            document.getElementById('quiz').classList.remove('hidden');
+            let q = quizzes[day];
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('result').innerText = "";
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            // Create buttons manually
+            let btnHtml = "";
+            for(let i=0; i<q.options.length; i++) {
+                btnHtml += `<button class="opt" id="btn${i}" onclick="check(${i}, ${q.a})">${q.options[i]}</button>`;
+            }
+            document.getElementById('options-box').innerHTML = btnHtml;
+        }
+
+        function check(selected, correct) {
+            let btns = document.querySelectorAll('.opt');
+            if(selected === correct) {
+                document.getElementById('btn'+selected).classList.add('correct');
+                document.getElementById('result').innerText = "✅ Correct! +50 Points!";
+                document.getElementById('result').style.color = "green";
+                points += 50; streak += 1;
+                document.getElementById('points').innerText = points;
+                document.getElementById('streak').innerText = streak;
+            } else {
+                document.getElementById('btn'+selected).classList.add('wrong');
+                document.getElementById('btn'+correct).classList.add('correct');
+                document.getElementById('result').innerText = "❌ Wrong!";
+                document.getElementById('result').style.color = "red";
+            }
+            // Disable buttons
+            btns.forEach(b => b.disabled = true);
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function closeQuiz() {
+            document.getElementById('quiz').classList.add('hidden');
+        }
+
+        function back() {
+            document.getElementById('lessons').classList.add('hidden');
+            document.getElementById('home').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

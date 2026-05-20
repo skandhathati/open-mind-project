@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenMind</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        nav {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .logo { font-size: 24px; font-weight: bold; color: #667eea; }
+        .stats { font-size: 18px; }
+        
+        .container { max-width: 600px; margin: 40px auto; }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 { color: #333; }
+        p { color: #666; }
+        
+        input {
+            padding: 15px;
+            width: 70%;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        button:hover { background: #5568d3; }
+        
+        .hidden { display: none; }
+        
+        .day-card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            text-align: left;
+        }
+        
+        .quiz-btn {
+            background: #48bb78;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        /* QUIZ POPUP */
+        #quiz-popup {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .quiz-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+        }
+        
+        .option-btn:hover { background: #e0e0e0; }
+        
+        .correct { background: #c6f6d5 !important; }
+        .wrong { background: #fed7d7 !important; }
+        
+        #result { font-weight: bold; margin-top: 15px; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">🤖 OpenMind</div>
+        <div class="stats">
+            🔥 <span id="streak">0</span> | ⭐ <span id="points">0</span>
+        </div>
+    </nav>
+
+    <!-- HOME -->
+    <div id="home" class="container">
+        <div class="card">
+            <h1>Turn Curiosity into Mastery</h1>
+            <p>Enter any topic to>
+            <input start learning!</p type="text" id="topic" placeholder="e.g., Guitar, Python, History">
+            <br>
+            <button onclick="startJourney()">🚀 Generate Journey</button>
+        </div>
+    </div>
+
+    <!-- LESSONS -->
+    <div id="lessons" class="container hidden">
+        <button onclick="showHome()" style="background: #999; margin-bottom: 15px;">⬅ Back</button>
+        <h2 style="color: white;">Topic: <span id="topic-name"></span></h2>
+        
+        <div id="days">
+            <!-- Day cards go here -->
+        </div>
+    </div>
+
+    <!-- QUIZ POPUP -->
+    <div id="quiz-popup" class="hidden">
+        <div class="quiz-content">
+            <h3 id="question">Question?</h3>
+            <div id="options"></div>
+            <div id="result"></div>
+            <button onclick="closeQuiz()" id="close-btn" class="hidden" style="margin-top:15px; width:100%;">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        let streak = 0;
+        let points = 0;
+        
+        // Simple quiz data
+        const quizQuestions = [
+            { q: "What is the basic definition?", options: ["Start", "Middle", "End", "None"], answer: 0 },
+            { q: "When did it develop?", options: ["Ancient", "Modern", "Future", "Never"], answer: 1 },
+            { q: "How to apply it?", options: ["Practice", "Ignore", "Delete", "Forget"], answer: 0 }
+        ];
+
+        function startJourney() {
+            const topic = document.getElementById('topic').value;
+            if(topic === "") {
+                alert("Please enter a topic!");
+                return;
+            }
+            
+            // Switch screens
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('lessons').classList.remove('hidden');
+            document.getElementById('topic-name').innerText = topic;
+            
+            // Create 3 days
+            const daysDiv = document.getElementById('days');
+            daysDiv.innerHTML = "";
+            
+            for(let i=1; i<=3; i++) {
+                daysDiv.innerHTML += `
+                    <div class="day-card">
+                        <h3>Day ${i}: ${topic}</h3>
+                        <p>Learn about ${topic} basics and fundamentals.</p>
+                        <button class="quiz-btn" onclick="showQuiz(${i-1})">✅ Take Quiz</button>
+                    </div>
+                `;
+            }
+        }
+
+        function showQuiz(dayIndex) {
+            // Show popup
+            document.getElementById('quiz-popup').classList.remove('hidden');
+            
+            // Get question
+            const quiz = quizQuestions[dayIndex];
+            document.getElementById('question').innerText = quiz.q;
+            document.getElementById('result').innerText = "";
+            document.getElementById('close-btn').classList.add('hidden');
+            
+            // Create buttons
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = "";
+            
+            quiz.options.forEach((opt, index) => {
+                optionsDiv.innerHTML += `<button class="option-btn" onclick="checkAnswer(${index}, ${quiz.answer})">${opt}</button>`;
+            });
+        }
+
+        function checkAnswer(selected, correct) {
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            if(selected === correct) {
+                // Correct!
+                buttons[selected].classList.add('correct');
+                document.getElementById('result').innerText = "✅ Correct! +50 Points!";
+                document.getElementById('result').style.color = "green";
+                
+                points += 50;
+                streak += 1;
+                document.getElementById('points').innerText = points;
+                document.getElementById('streak').innerText = streak;
+            } else {
+                // Wrong!
+                buttons[selected].classList.add('wrong');
+                buttons[correct].classList.add('correct');
+                document.getElementById('result').innerText = "❌ Wrong!";
+                document.getElementById('result').style.color = "red";
+            }
+            
+            // Disable all buttons
+            buttons.forEach(btn => btn.disabled = true);
+            
+            // Show close button
+            document.getElementById('close-btn').classList.remove('hidden');
+        }
+
+        function closeQuiz() {
+            document.getElementById('quiz-popup').classList.add('hidden');
+        }
+
+        function showHome() {
+            document.getElementById('lessons').classList.add('hidden');
+            document.getElementById('home').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
